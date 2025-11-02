@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parking Status</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <nav>
+    <h1>Smart Parking System</h1>
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/entry">Entry</a></li>
+      <li><a href="/exit">Exit</a></li>
+      <li><a href="/status">Status</a></li>
+    </ul>
+  </nav>
+
+  <div class="container">
+    <h2>Parking Lot Status</h2>
+    
+    <!-- Current Status -->
+    <div class="status-card">
+      <h3>Current Status</h3>
+      <p>Total Capacity: {{ capacity }} vehicles</p>
+      <p>Occupied: {{ parking.occupied }} spots</p>
+      <p>Available: {{ spots_left }} spots</p>
+    </div>
+
+    <!-- Parked Vehicles -->
+    <div class="status-card">
+      <h3>Currently Parked Vehicles ({{ parking.occupied }})</h3>
+      {% if vehicles %}
+        <table class="vehicle-table">
+          <thead>
+            <tr>
+              <th>License Plate</th>
+              <th>Entry Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for plate, entry_time in vehicles.items() %}
+            <tr>
+              <td>{{ plate }}</td>
+              <td>{{ entry_time }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p>No vehicles currently parked.</p>
+      {% endif %}
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="status-card">
+      <h3>Recent Activity</h3>
+      {% if history %}
+        <ul class="activity-list">
+          {% for activity in history[-10:]|reverse %}
+            <li>
+              {% if activity[0] == 'entry' %}
+                🚗 <strong>{{ activity[1] }}</strong> entered at {{ activity[2] }}
+              {% else %}
+                🚪 <strong>{{ activity[1] }}</strong> exited at {{ activity[2] }}
+              {% endif %}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p>No recent activity.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <style>
+    .status-card {
+      background: white;
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    
+    .vehicle-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+    }
+    
+    .vehicle-table th, .vehicle-table td {
+      padding: 10px;
+      text-align: left;
+      border-bottom: 1px solid #eee;
+    }
+    
+    .vehicle-table th {
+      background-color: #f5f5f5;
+    }
+    
+    .activity-list {
+      list-style-type: none;
+      padding: 0;
+    }
+    
+    .activity-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid #f0f0f0;
+    }
+  </style>
+
+  <footer>© 2025 Smart Parking System</footer>
+</body>
+</html>

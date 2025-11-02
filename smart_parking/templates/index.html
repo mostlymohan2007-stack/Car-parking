@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}Smart Parking System{% endblock %}
+
+{% block content %}
+<div class="container" style="max-width: 500px; margin: 4rem auto; text-align: center;">
+    <div style="margin-bottom: 3rem;">
+        <h1 style="font-size: 2.5rem; color: #2c3e50; margin-bottom: 1rem;">Smart Parking System</h1>
+        <p style="color: #6c757d; font-size: 1.2rem;">Efficient parking management made simple</p>
+    </div>
+
+    <div style="margin: 3rem 0;">
+        <a href="/entry" style="display: inline-block; background: #4361ee; color: white; text-decoration: none; 
+            padding: 1.2rem 3rem; border-radius: 50px; font-size: 1.2rem; font-weight: 600;
+            box-shadow: 0 4px 15px rgba(67, 97, 238, 0.3); transition: all 0.3s ease;
+            border: none; cursor: pointer;">
+            <i class="fas fa-play" style="margin-right: 8px;"></i> Start Parking
+        </a>
+    </div>
+
+    <div style="margin-top: 4rem; padding: 1.5rem; background: #f8f9ff; border-radius: 10px;">
+        <div style="display: flex; justify-content: space-around; align-items: center;">
+            <div>
+                <div style="font-size: 2rem; font-weight: 700; color: #2c3e50;">
+                    {{ parking.capacity - parking.occupied }}
+                </div>
+                <div style="color: #6c757d; font-size: 0.9rem;">Spots Available</div>
+            </div>
+            <div style="width: 1px; height: 50px; background: #e1e5ee;"></div>
+            <div>
+                <div style="font-size: 2rem; font-weight: 700; color: #2c3e50;">
+                    {{ parking.occupied }}
+                </div>
+                <div style="color: #6c757d; font-size: 0.9rem;">Cars Parked</div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

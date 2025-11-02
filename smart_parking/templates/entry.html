@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Vehicle Entry - Smart Parking{% endblock %}
+
+{% block extra_css %}
+<style>
+    .entry-container {
+        max-width: 600px;
+        margin: 2rem auto;
+        padding: 2rem;
+        background: #ffffff;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+    }
+
+    .entry-header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .entry-header h2 {
+        font-size: 2rem;
+        color: #2c3e50;
+        margin-bottom: 0.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.8rem;
+    }
+
+    .entry-header p {
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+
+    .entry-form {
+        padding: 2rem;
+        background: #f8f9ff;
+        border-radius: 12px;
+        margin-bottom: 1.5rem;
+    }
+
+    .form-group {
+        margin-bottom: 1.5rem;
+        position: relative;
+    }
+
+    .form-group i {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+    }
+
+    .entry-form input[type="text"] {
+        width: 100%;
+        padding: 1rem 1rem 1rem 3rem;
+        font-size: 1rem;
+        border: 2px solid #e1e5ee;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+    .entry-form input[type="text"]:focus {
+        border-color: #4361ee;
+        box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.15);
+        outline: none;
+    }
+
+    .btn-submit {
+        width: 100%;
+        padding: 1rem;
+        font-size: 1.1rem;
+        font-weight: 600;
+        border-radius: 8px;
+        background: linear-gradient(135deg, #4361ee, #3f37c9);
+        color: white;
+        border: none;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(67, 97, 238, 0.25);
+    }
+
+    .status-card {
+        background: #f8f9ff;
+        border-radius: 12px;
+        padding: 2rem;
+        text-align: center;
+        margin-top: 1.5rem;
+        border-left: 4px solid #4361ee;
+    }
+
+    .status-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        color: #4361ee;
+    }
+
+    .status-message {
+        font-size: 1.2rem;
+        color: #2c3e50;
+        margin-bottom: 1rem;
+    }
+
+    .status-details {
+        background: white;
+        padding: 1rem;
+        border-radius: 8px;
+        margin-top: 1rem;
+        text-align: left;
+    }
+
+    .status-details p {
+        margin: 0.5rem 0;
+        color: #4a5568;
+    }
+
+    .status-details strong {
+        color: #2c3e50;
+    }
+
+    @media (max-width: 768px) {
+        .entry-container {
+            padding: 1.5rem;
+            margin: 1rem;
+        }
+        
+        .entry-header h2 {
+            font-size: 1.8rem;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container entry-container">
+    <div class="entry-header">
+        <h2><i class="fas fa-car-side"></i> Vehicle Entry</h2>
+        <p>Enter your vehicle details to park</p>
+    </div>
+
+    {% if message %}
+    <div class="status-card">
+        <div class="status-icon">
+            <i class="fas {{ 'fa-check-circle' if 'success' in message.lower() else 'fa-exclamation-circle' }}"></i>
+        </div>
+        <div class="status-message">
+            {{ message }}
+        </div>
+        {% if 'success' in message.lower() %}
+        <div class="status-details">
+            <p><strong>Vehicle Number:</strong> {{ plate }}</p>
+            <p><strong>Entry Time:</strong> {{ entry_time }}</p>
+            <p><strong>Spot Number:</strong> {{ spot_number }}</p>
+        </div>
+        <a href="/" class="btn-submit" style="display: inline-block; margin-top: 1rem; text-decoration: none;">
+            <i class="fas fa-home"></i> Back to Home
+        </a>
+        {% else %}
+        <a href="/entry" class="btn-submit" style="display: inline-block; margin-top: 1rem; text-decoration: none;">
+            <i class="fas fa-arrow-left"></i> Try Again
+        </a>
+        {% endif %}
+    </div>
+    {% else %}
+    <form id="entryForm" class="entry-form" action="/entry" method="POST">
+        <div class="form-group">
+            <i class="fas fa-car"></i>
+            <input type="text" 
+                   name="plate" 
+                   placeholder="Enter Vehicle Number" 
+                   required 
+                   pattern="[A-Za-z0-9 ]+" 
+                   title="Enter a valid vehicle number (letters and numbers only)" />
+        </div>
+        
+        <button type="submit" class="btn-submit">
+            <i class="fas fa-sign-in-alt"></i> Park Vehicle
+        </button>
+    </form>
+
+    <div class="parking-info">
+        <h4><i class="fas fa-info-circle"></i> Parking Information</h4>
+        <p>Available spots: <strong>{{ parking.capacity - parking.occupied }} / {{ parking.capacity }}</strong></p>
+        <p>Current rate: <strong>₹50</strong> for first hour, <strong>₹30</strong> per additional hour</p>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const form = document.getElementById('entryForm');
+    
+    if (form) {
+        form.addEventListener('submit', function(e) {
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+        });
+    }
+});
+</script>
+{% endblock %}

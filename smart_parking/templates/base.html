@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Smart Parking System{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav>
+        <h1>Smart Parking System</h1>
+        <ul>
+            <li><a href="{{ url_for('index') }}" {% if request.endpoint == 'index' %}class="active"{% endif %}>
+                <i class="fas fa-home"></i> Home
+            </a></li>
+            <li><a href="{{ url_for('entry') }}" {% if request.endpoint == 'entry' %}class="active"{% endif %}>
+                <i class="fas fa-sign-in-alt"></i> Entry
+            </a></li>
+            <li><a href="{{ url_for('exit_vehicle') }}" {% if request.endpoint == 'exit_vehicle' %}class="active"{% endif %}>
+                <i class="fas fa-sign-out-alt"></i> Exit
+            </a></li>
+            <li><a href="{{ url_for('status') }}" {% if request.endpoint == 'status' %}class="active"{% endif %}>
+                <i class="fas fa-info-circle"></i> Status
+            </a></li>
+        </ul>
+    </nav>
+
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        <i class="fas {% if category == 'success' %}fa-check-circle{% else %}fa-exclamation-circle{% endif %}"></i>
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer>
+        <p>&copy; 2025 Smart Parking System. All rights reserved.</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>
